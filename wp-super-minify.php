@@ -3,14 +3,14 @@
 Plugin Name: WP Super Minify
 Plugin URI: https://github.com/dipakcg/wp-super-minify
 Description: Smartly minify, compress and cache HTML, CSS & JavaScript files to boost website speed. 🚀
-Version: 2.0.1
+Version: 2.0.2
 Author: Dipak C. Gajjar
 Author URI: https://dipakgajjar.com
 */
 
 // Define plugin version for future releases
 if ( !defined ('WPSMY_PLUGIN_VERSION_NUM' ) ) {
-    define( 'WPSMY_PLUGIN_VERSION_NUM', '2.0.1' );
+    define( 'WPSMY_PLUGIN_VERSION_NUM', '2.0.2' );
 }
 if ( !defined ('WPSMY_MINIFY_LIBRARY_PATH' ) ) {
 	define( 'WPSMY_MINIFY_LIBRARY_PATH', plugin_dir_path( __FILE__ ) . 'includes/min' );
@@ -46,7 +46,7 @@ function wpsmy_add_stylesheet() {
     // Respects SSL, Style.css is relative to the current file
     wp_register_style( 'wpsmy-stylesheet', plugins_url('assets/css/style.min.css', __FILE__) );
     wp_enqueue_style( 'wpsmy-stylesheet' );
-	
+
 	// Hook 'Review this plugin'
 	do_action( 'wpsmy_rating_system_action' );
 }
@@ -91,8 +91,8 @@ function wpsmy_admin_options() {
 	<tr>
 	<td width="75%">
 	<h2>
-		<img src="<?php echo plugins_url( 'assets/images/wpsmy-icon-24x24.png', __FILE__ ); ?>" 
-			 style="vertical-align: middle; width="24" height="24"> 
+		<img src="<?php echo plugins_url( 'assets/images/wpsmy-icon-24x24.png', __FILE__ ); ?>"
+			 style="vertical-align: middle; width="24" height="24">
 		WP Super Minify : Settings
 	</h2>
 	<hr />
@@ -118,15 +118,15 @@ function wpsmy_admin_options() {
 			if ( isset( $_POST['wpsmy_clear_minified'] ) ) {
 				wpsmy_clear_minified_cache();
 			}
-			else {			
+			else {
 				// Read their posted value
 				$combine_js_val = ( isset( $_POST[$combine_js] ) ? sanitize_text_field( $_POST[$combine_js] ) : "" );
 				$combine_css_val = ( isset( $_POST[$combine_css] ) ? sanitize_text_field( $_POST[$combine_css] ) : "" );
-	
+
 				// Save the posted value in the database
 				update_option( $combine_js, $combine_js_val );
 				update_option( $combine_css, $combine_css_val );
-	
+
 				echo '<div class="updated"><p><strong>Settings Saved.</strong></p></div>';
 			}
 		}
@@ -152,7 +152,7 @@ function wpsmy_admin_options() {
 	$message = "";
 	$css_enabled = ($combine_css_val == 'on');
 	$js_enabled = ($combine_js_val == 'on');
-	
+
 	$templates = [
 		'css_js'	=>	"✅ WP Super Minify now minifies, compresses, and caches all %s files. Enable '<em>Optimise %s</em>' to further boost your site's performance.",
 		'both'		=>	"✅ WP Super Minify now minifies, compresses, and caches all CSS & JavaScript files — making your site lighter, faster, and more optimised than ever! 🚀",
@@ -160,7 +160,7 @@ function wpsmy_admin_options() {
 						<br /> <br />If you’re not debugging or troubleshooting errors, consider enabling the options above to boost your site's performance.</span>",
 	];
 	$hassle_free_updates = "✅ Enjoy a seamless experience — Minified files are automatically updated whenever the original files are modified.";
-	
+
 	if ( $js_enabled && !$css_enabled ) {
 		$message = sprintf($templates['css_js'], "JavaScript", "CSS") . '<br /> <br />' . $hassle_free_updates;
 	} elseif ( $css_enabled && !$js_enabled ) {
@@ -206,7 +206,7 @@ function wpsmy_check_plugin_update() {
 		if ( $saved_version && in_array( $saved_version, ['2.0', '1.6'], true ) ) {
 			update_option( 'wpsmy_review_notice', 'on' );
 		}
-		
+
 		// Update the version in the database to prevent repeated notices
 		update_option( 'wpsmy_plugin_version', WPSMY_PLUGIN_VERSION_NUM );
 	}
@@ -219,7 +219,7 @@ function wpsmy_activate_plugin() {
     // Save default options value in the database
     update_option( 'wpsmy_combine_js', 'on' );
     update_option( 'wpsmy_combine_css', 'on' );
-	
+
 	// Rate this plugin on wordpress.org - check for admin notice dismissal
 	if ( FALSE === get_option( 'wpsmy_review_notice' ) ) {
 		add_option( 'wpsmy_review_notice', 'on' );
@@ -236,7 +236,7 @@ register_deactivation_hook( __FILE__, 'wpsmy_deactivate_plugin' );
 function wpsmy_minify_html( $buffer ) {
 	$wpsmy_plugin_version = get_option( 'wpsmy_plugin_version' );
 	$initial = strlen( $buffer );
-	
+
 	// Include Minify libraries only if not already loaded
 	if ( !class_exists( 'Minify_HTML' ) ) {
 		require_once( WPSMY_MINIFY_LIBRARY_PATH . "/lib/Minify/HTML.php" );
@@ -269,18 +269,42 @@ function wpsmy_minify_html( $buffer ) {
 	// Store the comment in a global variable instead of appending to the buffer
 	if ( $savings > 0 ) {
 		global $wpsmy_minify_comment;
-		$wpsmy_minify_comment = PHP_EOL . '<!--' . PHP_EOL . 
-			'*** This site runs WP Super Minify plugin v' . esc_html($wpsmy_plugin_version) . ' - http://wordpress.org/plugins/wp-super-minify ***' . PHP_EOL . 
-			'*** Total size saved: ' . esc_html($savings) . '% | Size before compression: ' . esc_html($initial) . ' bytes | Size after compression: ' . esc_html($final) . ' bytes. ***' . PHP_EOL . 
+		$wpsmy_minify_comment = PHP_EOL . '<!--' . PHP_EOL .
+			'*** This site runs WP Super Minify plugin v' . esc_html($wpsmy_plugin_version) . ' - http://wordpress.org/plugins/wp-super-minify ***' . PHP_EOL .
+			'*** Total size saved: ' . esc_html($savings) . '% | Size before compression: ' . esc_html($initial) . ' bytes | Size after compression: ' . esc_html($final) . ' bytes. ***' . PHP_EOL .
 			'-->';
 	}
 
 	return $buffer;
 }
 
+/**
+ * Detects a robots.txt request, including non-standard rewrites
+ * where WordPress's is_robots() conditional isn't set.
+ *
+ * @return bool
+ */
+function wpsmy_is_robots_txt_request() {
+	// Primary check: WordPress's native conditional for /robots.txt.
+	if ( function_exists( 'is_robots' ) && is_robots() ) {
+		return true;
+	}
+
+	// Fallback: inspect the raw request path (handles custom rewrites).
+	$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+	$path        = parse_url( $request_uri, PHP_URL_PATH );
+
+	if ( ! is_string( $path ) ) {
+		return false;
+	}
+
+	// Matches /robots.txt as well as subdirectory installs, but not /xrobots.txt.
+	return (bool) preg_match( '#/robots\.txt$#i', $path );
+}
+
 // Start HTML Minification with output buffering
 function wpsmy_html_minify_start() {
-	if (!is_admin() && !defined('DOING_AJAX')) {
+	if ( !is_admin() && !defined('DOING_AJAX') && !wpsmy_is_robots_txt_request()) {
 		ob_start('wpsmy_minify_html');
 	}
 }
@@ -297,7 +321,7 @@ add_action( 'shutdown', 'wpsmy_html_minify_end', 9999 );
 // Output minification comment at the bottom of the page
 function wpsmy_print_minify_comment() {
 	global $wpsmy_minify_comment;
-	if (!empty($wpsmy_minify_comment)) {
+	if (!empty($wpsmy_minify_comment) && !wpsmy_is_robots_txt_request()) {
 		echo $wpsmy_minify_comment;
 	}
 }
@@ -343,7 +367,7 @@ function wpsmy_minify_enqueue_scripts() {
  * @return string|false Minified file URL or false if failed.
  */
 function wpsmy_minify_file( $file_url, $type ) {
-	
+
 	if ( strpos($file_url, '.min.') !== false ) {
 		return $file_url; // Skip if already minified
 	}
@@ -361,10 +385,10 @@ function wpsmy_minify_file( $file_url, $type ) {
 	if ( !file_exists( $file_path ) ) {
 		return false; // Skip if file is not local
 	}
-	
+
 	// Get current file hash
 	$current_hash = md5_file($file_path);
-	
+
 	// Check if minified file exists and hash matches
 	if ( file_exists($minified_file_path) && file_exists($hash_file_path) ) {
 		$saved_hash = file_get_contents( $hash_file_path );
@@ -383,7 +407,7 @@ function wpsmy_minify_file( $file_url, $type ) {
 		}
 
 		$minifier->minify( $minified_file_path );
-		
+
 		// Store hash to track changes
 		file_put_contents($hash_file_path, $current_hash);
 

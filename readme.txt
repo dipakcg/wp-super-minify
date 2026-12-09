@@ -3,9 +3,9 @@ Contributors: dipakcg
 Tags: minify, compress, html, css, javascript, js, performance, load, psi, pagespeed insights
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=3S8BRPLWLNQ38
 Requires at least: 4.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,10 @@ No.
 5. Google PageSpeed Insights Performance Results
 
 == Changelog ==
+= 2.0.2, December 09, 2026 =
+* Improved: Minor code enhancements
+* Fixed: robots.txt exclusion from optimisation
+
 = 2.0.1, February 22, 2025 =
 * Improved: Minor code enhancements, including plugin update checks
 * Improved: Enhanced user experience for plugin review notice
